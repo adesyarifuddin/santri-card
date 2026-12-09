@@ -2,154 +2,365 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SANTRI CARD</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    *{box-sizing:border-box}
-    body{
-      margin:0;min-height:100vh;display:grid;place-items:center;
-      padding:20px;background:#071c18;color:#f5f1e6;
-      font-family:Arial,sans-serif
-    }
-    .card{
-      width:100%;max-width:420px;padding:32px;
-      background:#102b24;border:1px solid #315447;
-      border-radius:24px;box-shadow:0 20px 60px #0005
-    }
-    .logo{
-      width:58px;height:58px;border-radius:18px;
-      display:grid;place-items:center;background:#d9bd78;
-      color:#102b24;font-size:25px;font-weight:bold;margin-bottom:22px
-    }
-    h1{margin:0;font-size:28px;letter-spacing:1px}
-    .sub{color:#b8c9bf;margin:9px 0 28px;line-height:1.5}
-    label{display:block;font-size:13px;margin:18px 0 8px;color:#d9e3dc}
-    input{
-      width:100%;padding:14px;border-radius:12px;
-      border:1px solid #456456;background:#091f19;color:white;
-      font-size:15px;outline:none
-    }
-    input:focus{border-color:#d9bd78}
-    button{
-      width:100%;padding:15px;border:0;border-radius:12px;
-      background:#d9bd78;color:#102b24;font-weight:bold;
-      font-size:15px;cursor:pointer;margin-top:24px
-    }
-    button:disabled{opacity:.6;cursor:wait}
-    #status{margin-top:18px;font-size:14px;line-height:1.5}
-    .muted{color:#b8c9bf;font-size:12px;margin-top:24px;text-align:center}
-    .hidden{display:none}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANTRI CARD Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f5;color:#17352b;font-family:Arial,sans-serif}
+button,input{font:inherit}
+.hidden{display:none!important}
+#loginPage{min-height:100vh;display:grid;place-items:center;padding:20px;background:#071c18}
+.login-card{width:100%;max-width:420px;background:#102b24;color:#f5f1e6;padding:30px;border-radius:22px;border:1px solid #315447}
+.logo{width:54px;height:54px;border-radius:16px;background:#d9bd78;color:#102b24;display:grid;place-items:center;font-weight:bold;font-size:23px;margin-bottom:20px}
+h1{margin:0;font-size:26px}
+.sub{color:#b8c9bf;line-height:1.5}
+label{display:block;font-size:13px;margin:18px 0 8px}
+input{width:100%;padding:13px;border:1px solid #456456;border-radius:10px;background:#091f19;color:white}
+button{cursor:pointer;border:0;border-radius:10px;padding:13px;font-weight:bold}
+.primary{background:#d9bd78;color:#17352b;width:100%;margin-top:20px}
+#status{font-size:14px;line-height:1.5;margin-top:15px;overflow-wrap:anywhere}
+#app{min-height:100vh}
+.topbar{height:72px;background:white;border-bottom:1px solid #e4ebe6;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:bold;letter-spacing:.5px}
+.brand-icon{width:40px;height:40px;border-radius:12px;background:#173f30;color:#e5cb88;display:grid;place-items:center}
+.top-right{display:flex;align-items:center;gap:12px;font-size:13px}
+.logout{background:#f2f4f2;color:#294a3c;padding:10px 14px}
+.layout{display:flex;min-height:calc(100vh - 72px)}
+.sidebar{width:230px;background:#123629;color:#dce9e1;padding:24px 16px;flex-shrink:0}
+.side-label{font-size:11px;color:#9fb9aa;letter-spacing:1px;margin:10px 12px 14px}
+.nav{padding:13px 14px;border-radius:10px;margin:5px 0;font-size:14px;cursor:pointer}
+.nav.active{background:#24523e;color:#f1d89b}
+.nav:hover{background:#1c4935}
+.main{padding:30px;width:100%;max-width:1400px;margin:auto}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:26px}
+.welcome h2{font-size:25px;margin:0 0 8px}
+.muted{color:#74877c;font-size:14px}
+.pill{background:#e4efe7;color:#2e654a;border-radius:30px;padding:9px 13px;font-size:12px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.stat{background:white;border:1px solid #e7ede8;border-radius:17px;padding:22px}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:#71847a;font-size:13px}
+.stat-icon{width:38px;height:38px;border-radius:12px;background:#edf4ef;display:grid;place-items:center;font-size:18px}
+.stat-num{font-size:30px;font-weight:bold;margin:18px 0 6px;color:#173c2d}
+.panel{background:white;border:1px solid #e7ede8;border-radius:17px;margin-top:22px;padding:22px}
+.panel h3{margin:0 0 8px;font-size:17px}
+.institution{display:flex;align-items:center;gap:15px;padding:18px 0;border-top:1px solid #edf1ee;margin-top:18px}
+.inst-icon{width:48px;height:48px;border-radius:14px;background:#edf4ef;display:grid;place-items:center;font-size:22px}
+.inst-name{font-weight:bold;margin-bottom:5px}
+.inst-meta{font-size:12px;color:#788a80}
+.notice{background:#f8f5e9;border:1px solid #eee3bf;color:#66552a;padding:14px;border-radius:12px;font-size:13px;line-height:1.6;margin-top:18px}
+.empty{padding:20px;background:#f6f8f6;border-radius:12px;color:#71847a;font-size:14px;margin-top:18px}
+@media(max-width:800px){
+ .topbar{padding:0 16px}.top-right .email{display:none}
+ .layout{display:block}.sidebar{width:100%;display:flex;overflow-x:auto;padding:10px;gap:5px}
+ .side-label{display:none}.nav{white-space:nowrap;margin:0;padding:12px}
+ .main{padding:20px 15px}.stats{grid-template-columns:1fr}
+ .welcome{align-items:flex-start;flex-direction:column}.welcome h2{font-size:22px}
+}
+</style>
 </head>
 <body>
-  <main class="card">
+
+<section id="loginPage">
+  <div class="login-card">
     <div class="logo">SC</div>
     <h1>SANTRI CARD</h1>
     <p class="sub">Sistem kartu santri, transaksi internal, dan absensi pesantren.</p>
-
     <form id="loginForm">
-      <label for="email">Email Admin</label>
-      <input id="email" type="email" placeholder="admin@email.com" required>
-
-      <label for="password">Password</label>
-      <input id="password" type="password" placeholder="Masukkan password" required>
-
-      <button id="loginBtn" type="submit">Masuk ke Dashboard</button>
+      <label>Email Admin</label>
+      <input id="email" type="email" required autocomplete="username">
+      <label>Password</label>
+      <input id="password" type="password" required autocomplete="current-password">
+      <button class="primary" id="loginBtn">Masuk ke Dashboard</button>
     </form>
+    <div id="loginStatus" role="status"></div>
+  </div>
+</section>
 
-    <div id="status" role="status"></div>
+<section id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">SC</div>
+      <div>SANTRI CARD</div>
+    </div>
+    <div class="top-right">
+      <span class="email" id="userEmail"></span>
+      <button class="logout" id="logoutBtn">Keluar</button>
+    </div>
+  </header>
 
-    <button id="logoutBtn" class="hidden" type="button">Keluar</button>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-label">MENU UTAMA</div>
+      <div class="nav active" data-page="dashboard">▦ Dashboard</div>
+      <div class="nav" data-page="institutions">⌂ Pesantren</div>
+      <div class="nav" data-page="students">♙ Data Santri</div>
+      <div class="nav" data-page="cards">▣ Kartu QR</div>
+      <div class="nav" data-page="transactions">⇄ Transaksi</div>
+      <div class="nav" data-page="attendance">✓ Absensi</div>
+    </aside>
 
-    <div class="muted">SANTRI CARD · Pesantren Digital</div>
-  </main>
+    <main class="main">
+      <div class="welcome">
+        <div>
+          <h2 id="welcomeTitle">Dashboard</h2>
+          <div class="muted">Ringkasan sistem SANTRI CARD</div>
+        </div>
+        <div class="pill">● Terhubung ke Supabase</div>
+      </div>
 
-  <script>
-  const statusBox = document.getElementById("status");
-  const form = document.getElementById("loginForm");
-  const loginBtn = document.getElementById("loginBtn");
-  const logoutBtn = document.getElementById("logoutBtn");
-    
-    const SUPABASE_URL = "https://gjkqsdqhxnxbcqpzbtct.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_FFp5zFMCfDHgVxz7xk9gcw_QXSud1th";
-  statusBox.textContent = "Memuat aplikasi...";
-    try {
+      <section class="stats">
+        <div class="stat">
+          <div class="stat-top">Pesantren Terdaftar <span class="stat-icon">⌂</span></div>
+          <div class="stat-num" id="institutionCount">—</div>
+          <div class="muted">Pesantren dalam akun Anda</div>
+        </div>
+        <div class="stat">
+          <div class="stat-top">Jumlah Santri <span class="stat-icon">♙</span></div>
+          <div class="stat-num" id="studentCount">—</div>
+          <div class="muted">Data santri terdaftar</div>
+        </div>
+        <div class="stat">
+          <div class="stat-top">Kartu Santri <span class="stat-icon">▣</span></div>
+          <div class="stat-num" id="cardCount">—</div>
+          <div class="muted">Kartu QR yang tercatat</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>Pesantren Anda</h3>
+        <div class="muted">Pesantren yang terhubung dengan akun Super Admin.</div>
+        <div id="institutionList">
+          <div class="empty">Sedang mengambil data pesantren...</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>Selamat datang di SANTRI CARD</h3>
+        <p class="muted">Dashboard dasar sudah terhubung. Modul pengelolaan santri, kartu QR, transaksi, dan absensi akan diaktifkan bertahap.</p>
+        <div class="notice" id="dashboardStatus">Memuat data...</div>
+      </section>
+    </main>
+  </div>
+</section>
+
+<script>
+const SUPABASE_URL = "MASUKKAN_PROJECT_URL";
+const SUPABASE_KEY = "MASUKKAN_PUBLISHABLE_KEY";
+
+const loginPage = document.getElementById("loginPage");
+const app = document.getElementById("app");
+const loginForm = document.getElementById("loginForm");
+const loginStatus = document.getElementById("loginStatus");
+const loginBtn = document.getElementById("loginBtn");
+const dashboardStatus = document.getElementById("dashboardStatus");
+
+let client;
+
+function showLogin(message = "") {
+  loginPage.classList.remove("hidden");
+  app.classList.add("hidden");
+  loginStatus.textContent = message;
+}
+
+function showApp(email) {
+  loginPage.classList.add("hidden");
+  app.classList.remove("hidden");
+  document.getElementById("userEmail").textContent = email || "";
+}
+
+function reportError(message) {
+  dashboardStatus.textContent = "Gagal memuat data: " + message;
+  document.getElementById("institutionList").innerHTML =
+    '<div class="empty">Data belum dapat ditampilkan. Periksa kebijakan akses database.</div>';
+}
+
+async function loadDashboard(user) {
+  showApp(user.email);
+  dashboardStatus.textContent = "Mengambil data pesantren...";
+
+  try {
+    // Ambil keanggotaan pesantren milik user login
+    const { data: memberships, error: memberError } = await client
+      .from("institution_members")
+      .select("institution_id, role")
+      .eq("user_id", user.id);
+
+    if (memberError) throw memberError;
+
+    if (!memberships || memberships.length === 0) {
+      document.getElementById("institutionCount").textContent = "0";
+      document.getElementById("studentCount").textContent = "0";
+      document.getElementById("cardCount").textContent = "0";
+      document.getElementById("institutionList").innerHTML =
+        '<div class="empty">Akun ini belum terhubung ke pesantren. Periksa data institution_members.</div>';
+      dashboardStatus.textContent = "Akun berhasil login, tetapi belum memiliki pesantren.";
+      return;
+    }
+
+    const ids = memberships.map(item => item.institution_id);
+
+    const { data: institutions, error: institutionError } = await client
+      .from("institutions")
+      .select("id, name, slug")
+      .in("id", ids);
+
+    if (institutionError) throw institutionError;
+
+    document.getElementById("institutionCount").textContent =
+      institutions.length;
+
+    let totalStudents = 0;
+    let totalCards = 0;
+
+    for (const institution of institutions) {
+      const { count: students, error: studentError } = await client
+        .from("students")
+        .select("*", { count: "exact", head: true })
+        .eq("institution_id", institution.id);
+
+      if (studentError) throw studentError;
+      totalStudents += students || 0;
+
+      const { count: cards, error: cardError } = await client
+        .from("student_cards")
+        .select("*", { count: "exact", head: true })
+        .eq("institution_id", institution.id);
+
+      if (cardError) throw cardError;
+      totalCards += cards || 0;
+    }
+
+    document.getElementById("studentCount").textContent = totalStudents;
+    document.getElementById("cardCount").textContent = totalCards;
+
+    const list = document.getElementById("institutionList");
+    list.innerHTML = "";
+
+    institutions.forEach(institution => {
+      const membership = memberships.find(
+        m => m.institution_id === institution.id
+      );
+
+      const item = document.createElement("div");
+      item.className = "institution";
+
+      const icon = document.createElement("div");
+      icon.className = "inst-icon";
+      icon.textContent = "⌂";
+
+      const details = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "inst-name";
+      name.textContent = institution.name;
+
+      const meta = document.createElement("div");
+      meta.className = "inst-meta";
+      meta.textContent = "Kode: " + institution.slug +
+        " · Role: " + (membership ? membership.role : "member");
+
+      details.appendChild(name);
+      details.appendChild(meta);
+      item.appendChild(icon);
+      item.appendChild(details);
+      list.appendChild(item);
+    });
+
+    dashboardStatus.textContent =
+      "Dashboard berhasil memuat data dari database SANTRI CARD.";
+
+  } catch (error) {
+    reportError(error.message);
+  }
+}
+
+async function init() {
+  try {
     if (!window.supabase) {
       throw new Error("Library Supabase gagal dimuat.");
     }
 
-    const client = window.supabase.createClient(
+    client = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_KEY
     );
 
-     statusBox.textContent = "Aplikasi siap. Silakan login.";
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
 
-    function showLoggedIn(email) {
-      form.classList.add("hidden");
-      logoutBtn.classList.remove("hidden");
-      statusBox.textContent = "Login berhasil: " + email;
+    if (data.session) {
+      await loadDashboard(data.session.user);
+    } else {
+      showLogin("Silakan login menggunakan akun Super Admin.");
     }
-
-    function showLoggedOut() {
-      form.classList.remove("hidden");
-      logoutBtn.classList.add("hidden");
-      statusBox.textContent = "Anda sudah logout.";
-    }
-
-    form.addEventListener("submit", async function(event) {
-      event.preventDefault();
-
-      loginBtn.disabled = true;
-      loginBtn.textContent = "Sedang login...";
-      statusBox.textContent = "Menghubungi Supabase...";
-
-      try {
-        const email = document.getElementById("email").value.trim();
-        const password = document.getElementById("password").value;
-
-        const { data, error } = await client.auth.signInWithPassword({
-          email: email,
-          password: password
-        });
-
-        if (error) throw error;
-
-        showLoggedIn(data.user.email);
-
-      } catch (error) {
-        statusBox.textContent = "Login gagal: " + error.message;
-      } finally {
-        loginBtn.disabled = false;
-        loginBtn.textContent = "Masuk ke Dashboard";
-      }
-    });
-
-    logoutBtn.addEventListener("click", async function() {
-      const { error } = await client.auth.signOut();
-
-      if (error) {
-        statusBox.textContent = "Logout gagal: " + error.message;
-      } else {
-        showLoggedOut();
-      }
-    });
-
-    client.auth.getSession().then(({ data, error }) => {
-      if (error) {
-        statusBox.textContent = "Session error: " + error.message;
-      } else if (data.session) {
-        showLoggedIn(data.session.user.email);
-      }
-    }).catch(error => {
-      statusBox.textContent = "Error: " + error.message;
-    });
 
   } catch (error) {
-    statusBox.textContent = "Aplikasi error: " + error.message;
+    showLogin("Aplikasi error: " + error.message);
   }
+}
+
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  loginBtn.disabled = true;
+  loginBtn.textContent = "Sedang login...";
+  loginStatus.textContent = "Menghubungi Supabase...";
+
+  try {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const { data, error } = await client.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    await loadDashboard(data.user);
+
+  } catch (error) {
+    loginStatus.textContent = "Login gagal: " + error.message;
+  } finally {
+    loginBtn.disabled = false;
+    loginBtn.textContent = "Masuk ke Dashboard";
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    dashboardStatus.textContent = "Logout gagal: " + error.message;
+  } else {
+    showLogin("Anda sudah logout.");
+  }
+});
+
+document.querySelectorAll(".nav").forEach(item => {
+  item.addEventListener("click", () => {
+    document.querySelectorAll(".nav").forEach(nav =>
+      nav.classList.remove("active")
+    );
+    item.classList.add("active");
+
+    const page = item.dataset.page;
+    if (page === "dashboard") {
+      document.getElementById("welcomeTitle").textContent = "Dashboard";
+      dashboardStatus.textContent =
+        "Dashboard utama SANTRI CARD.";
+    } else {
+      document.getElementById("welcomeTitle").textContent =
+        item.textContent.trim();
+      dashboardStatus.textContent =
+        "Modul " + item.textContent.trim() +
+        " akan kita bangun pada tahap berikutnya.";
+    }
+  });
+});
+
+init();
 </script>
 </body>
 </html>
