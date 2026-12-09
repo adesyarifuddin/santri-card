@@ -83,6 +83,7 @@ button{cursor:pointer;border:0;border-radius:10px;padding:13px;font-weight:bold}
   margin:auto;
 }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
@@ -222,7 +223,8 @@ const loginStatus = document.getElementById("loginStatus");
 const loginBtn = document.getElementById("loginBtn");
 const dashboardStatus = document.getElementById("dashboardStatus");
 
-let client;
+let client = null;
+let clientReady = false;
 let currentInstitutionId = null;
 
 function showLogin(message = "") {
@@ -385,6 +387,8 @@ document.getElementById("studentForm").addEventListener("submit", async function
 
     document.getElementById("qrCode").innerHTML = "";
 
+    if (typeof QRCode === "undefined") throw new Error("Library QR Code belum berhasil dimuat. Periksa koneksi internet lalu muat ulang.");
+
     new QRCode(document.getElementById("qrCode"), {
       text: result.card_token,
       width: 190,
@@ -418,11 +422,24 @@ async function init() {
       throw new Error("Library Supabase gagal dimuat.");
     }
 
-    client = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+    // Validate the project URL before initializing Supabase.
+    const parsedUrl = new URL(SUPABASE_URL);
+    if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+      throw new Error("Supabase URL harus menggunakan HTTP atau HTTPS.");
+    }
+    if (!SUPABASE_KEY || SUPABASE_KEY.includes("MASUKKAN")) {
+      throw new Error("Publishable Key Supabase belum diisi.");
+    }
 
+    client = window.supabase.createClient(
+      SUPABASE_URL.trim(),
+      SUPABASE_KEY.trim()
+    );
+    clientReady = true;
+    loginBtn.disabled = false;
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Memeriksa sesi...";
     const { data, error } = await client.auth.getSession();
     if (error) throw error;
 
@@ -430,15 +447,24 @@ async function init() {
       await loadDashboard(data.session.user);
     } else {
       showLogin("Silakan login menggunakan akun Super Admin.");
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Masuk ke Dashboard";
     }
 
   } catch (error) {
+    clientReady = false;
+    loginBtn.disabled = true;
     showLogin("Aplikasi error: " + error.message);
   }
 }
 
 loginForm.addEventListener("submit", async event => {
   event.preventDefault();
+
+  if (!clientReady || !client) {
+    loginStatus.textContent = "Supabase belum siap. Muat ulang halaman beberapa saat lagi.";
+    return;
+  }
 
   loginBtn.disabled = true;
   loginBtn.textContent = "Sedang login...";
@@ -498,7 +524,7 @@ document.querySelectorAll(".nav").forEach(item => {
 });
 
 init();
- <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+ 
 </script>
 </body>
 </html>
