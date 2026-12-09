@@ -58,6 +58,30 @@ button{cursor:pointer;border:0;border-radius:10px;padding:13px;font-weight:bold}
  .main{padding:20px 15px}.stats{grid-template-columns:1fr}
  .welcome{align-items:flex-start;flex-direction:column}.welcome h2{font-size:22px}
 }
+ select{
+  width:100%;
+  padding:13px;
+  border:1px solid #456456;
+  border-radius:10px;
+  background:#091f19;
+  color:white;
+}
+#qrResult{
+  margin-top:24px;
+  padding:20px;
+  background:#f6f8f6;
+  border-radius:14px;
+  color:#17352b;
+  text-align:center;
+}
+#qrCode{
+  display:flex;
+  justify-content:center;
+  margin:20px 0;
+}
+#qrCode img{
+  margin:auto;
+}
 </style>
 </head>
 <body>
@@ -136,6 +160,48 @@ button{cursor:pointer;border:0;border-radius:10px;padding:13px;font-weight:bold}
         </div>
       </section>
 
+<section class="panel">
+  <h3>Tambah Santri</h3>
+  <p class="muted">Daftarkan santri baru dan buat kartu QR secara otomatis.</p>
+
+  <form id="studentForm">
+    <label>Nomor Induk Santri</label>
+    <input id="studentNumber" required placeholder="Contoh: 2027001">
+
+    <label>Nama Lengkap</label>
+    <input id="studentName" required placeholder="Nama lengkap santri">
+
+    <label>Jenis Kelamin</label>
+    <select id="studentGender">
+      <option value="">Pilih jenis kelamin</option>
+      <option value="L">Laki-laki</option>
+      <option value="P">Perempuan</option>
+    </select>
+
+    <label>Jenjang</label>
+    <input id="studentLevel" placeholder="Contoh: MTs">
+
+    <label>Kelas</label>
+    <input id="studentClass" placeholder="Contoh: 1A">
+
+    <label>Asrama</label>
+    <input id="studentDorm" placeholder="Nama asrama">
+
+    <button class="primary" id="saveStudentBtn" type="submit">
+      Simpan Santri & Buat QR
+    </button>
+  </form>
+
+  <div id="studentStatus" role="status"></div>
+
+  <div id="qrResult" class="hidden">
+    <h3>Kartu QR Santri</h3>
+    <div id="qrCode"></div>
+    <p id="qrStudentName"></p>
+    <p class="muted">QR ini berisi token kartu, bukan data pribadi santri.</p>
+  </div>
+</section>
+
       <section class="panel">
         <h3>Selamat datang di SANTRI CARD</h3>
         <p class="muted">Dashboard dasar sudah terhubung. Modul pengelolaan santri, kartu QR, transaksi, dan absensi akan diaktifkan bertahap.</p>
@@ -157,6 +223,7 @@ const loginBtn = document.getElementById("loginBtn");
 const dashboardStatus = document.getElementById("dashboardStatus");
 
 let client;
+let currentInstitutionId = null;
 
 function showLogin(message = "") {
   loginPage.classList.remove("hidden");
@@ -210,6 +277,8 @@ async function loadDashboard(user) {
 
     document.getElementById("institutionCount").textContent =
       institutions.length;
+   // Untuk tahap awal, gunakan pesantren pertama
+currentInstitutionId = institutions[0].id;
 
     let totalStudents = 0;
     let totalCards = 0;
@@ -274,6 +343,74 @@ async function loadDashboard(user) {
     reportError(error.message);
   }
 }
+
+document.getElementById("studentForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const button = document.getElementById("saveStudentBtn");
+  const status = document.getElementById("studentStatus");
+
+  if (!currentInstitutionId) {
+    status.textContent = "Pesantren belum terpilih.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Menyimpan data...";
+  status.textContent = "";
+
+  try {
+    const payload = {
+      p_institution_id: currentInstitutionId,
+      p_student_number: document.getElementById("studentNumber").value.trim(),
+      p_full_name: document.getElementById("studentName").value.trim(),
+      p_gender: document.getElementById("studentGender").value || null,
+      p_level: document.getElementById("studentLevel").value.trim() || null,
+      p_class_name: document.getElementById("studentClass").value.trim() || null,
+      p_dormitory: document.getElementById("studentDorm").value.trim() || null
+    };
+
+    const { data, error } = await client.rpc(
+      "create_student_with_card",
+      payload
+    );
+
+    if (error) throw error;
+
+    const result = Array.isArray(data) ? data[0] : data;
+
+    if (!result || !result.card_token) {
+      throw new Error("Data berhasil diproses, tetapi token QR tidak ditemukan.");
+    }
+
+    document.getElementById("qrCode").innerHTML = "";
+
+    new QRCode(document.getElementById("qrCode"), {
+      text: result.card_token,
+      width: 190,
+      height: 190,
+      correctLevel: QRCode.CorrectLevel.M
+    });
+
+    document.getElementById("qrStudentName").textContent =
+      document.getElementById("studentName").value.trim();
+
+    document.getElementById("qrResult").classList.remove("hidden");
+
+    status.textContent = "Santri berhasil ditambahkan dan kartu QR dibuat.";
+    document.getElementById("studentForm").reset();
+
+    await loadDashboard(
+      (await client.auth.getUser()).data.user
+    );
+
+  } catch (error) {
+    status.textContent = "Gagal menyimpan santri: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Simpan Santri & Buat QR";
+  }
+});
 
 async function init() {
   try {
@@ -361,6 +498,7 @@ document.querySelectorAll(".nav").forEach(item => {
 });
 
 init();
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </script>
 </body>
 </html>
