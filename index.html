@@ -67,77 +67,89 @@
   </main>
 
   <script>
-    // GANTI dengan data project Supabase Anda
+  const statusBox = document.getElementById("status");
+  const form = document.getElementById("loginForm");
+  const loginBtn = document.getElementById("loginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+    
     const SUPABASE_URL = "https://gjkqsdqhxnxbcqpzbtct.supabase.co";
     const SUPABASE_KEY = "sb_publishable_FFp5zFMCfDHgVxz7xk9gcw_QXSud1th";
+  statusBox.textContent = "Memuat aplikasi...";
+    try {
+    if (!window.supabase) {
+      throw new Error("Library Supabase gagal dimuat.");
+    }
 
-    const supabase = window.supabase.createClient(
+    const client = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_KEY
     );
 
-    const form = document.getElementById("loginForm");
-    const loginBtn = document.getElementById("loginBtn");
-    const statusBox = document.getElementById("status");
-    const logoutBtn = document.getElementById("logoutBtn");
+     statusBox.textContent = "Aplikasi siap. Silakan login.";
 
     function showLoggedIn(email) {
       form.classList.add("hidden");
       logoutBtn.classList.remove("hidden");
-      statusBox.textContent = "Berhasil login sebagai " + email +
-        ". Dashboard akan kita bangun pada tahap berikutnya.";
+      statusBox.textContent = "Login berhasil: " + email;
     }
 
     function showLoggedOut() {
       form.classList.remove("hidden");
       logoutBtn.classList.add("hidden");
-      statusBox.textContent = "";
+      statusBox.textContent = "Anda sudah logout.";
     }
 
     form.addEventListener("submit", async function(event) {
       event.preventDefault();
 
       loginBtn.disabled = true;
-      loginBtn.textContent = "Memeriksa akun...";
-      statusBox.textContent = "";
+      loginBtn.textContent = "Sedang login...";
+      statusBox.textContent = "Menghubungi Supabase...";
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
+      try {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
 
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
+        const { data, error } = await client.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
 
-      if (error) {
-        statusBox.textContent = "Login gagal: " + error.message;
-      } else {
+        if (error) throw error;
+
         showLoggedIn(data.user.email);
-      }
 
-      loginBtn.disabled = false;
-      loginBtn.textContent = "Masuk ke Dashboard";
+      } catch (error) {
+        statusBox.textContent = "Login gagal: " + error.message;
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Masuk ke Dashboard";
+      }
     });
 
     logoutBtn.addEventListener("click", async function() {
-      const { error } = await supabase.auth.signOut();
+      const { error } = await client.auth.signOut();
 
       if (error) {
-        statusBox.textContent = "Gagal logout: " + error.message;
+        statusBox.textContent = "Logout gagal: " + error.message;
       } else {
         showLoggedOut();
       }
     });
 
-    async function checkSession() {
-      const { data } = await supabase.auth.getSession();
-
-      if (data.session) {
+    client.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        statusBox.textContent = "Session error: " + error.message;
+      } else if (data.session) {
         showLoggedIn(data.session.user.email);
       }
-    }
+    }).catch(error => {
+      statusBox.textContent = "Error: " + error.message;
+    });
 
-    checkSession();
-  </script>
+  } catch (error) {
+    statusBox.textContent = "Aplikasi error: " + error.message;
+  }
+</script>
 </body>
 </html>
